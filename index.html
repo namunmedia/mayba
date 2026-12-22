@@ -267,13 +267,10 @@ h1,h2,h3{font-family:var(--disp);font-weight:400;text-transform:uppercase;letter
  .bgimg{position:relative;inset:auto;order:2;flex:1 1 auto;width:100%;height:auto;min-height:62vw;object-position:center}
  .shade{display:none}
  .ctrl{bottom:14px}
- .ctrl .dots{padding:0 4px;gap:2px}
+ .ctrl .dots{gap:2px;color:#fff;filter:drop-shadow(0 1px 2px rgba(0,0,0,.55))}
  .ctrl .dots button{width:30px}
  .ctrl .dots button::before{width:18px}
  .ctrl .dots button[aria-current=true]::before{width:26px}
- .ctrl[data-tone=y] .dots{background:var(--y)}
- .ctrl[data-tone=k] .dots{background:var(--k)}
- .ctrl[data-tone=w] .dots{background:#fff}
 }
 }
 
@@ -494,8 +491,21 @@ const slider = $(".slider");
 slider.addEventListener("keydown", e => { if (e.key === "ArrowRight") { go(cur + 1); restart(); } if (e.key === "ArrowLeft") { go(cur - 1); restart(); } });
 const auto = !matchMedia("(prefers-reduced-motion: reduce)").matches;
 function restart(){ clearInterval(timer); if (auto) timer = setInterval(() => go(cur + 1), 6500); }
-slider.addEventListener("pointerenter", () => clearInterval(timer));
-slider.addEventListener("pointerleave", restart);
+slider.addEventListener("pointerenter", e => { if (e.pointerType === "mouse") clearInterval(timer); });
+slider.addEventListener("pointerleave", e => { if (e.pointerType === "mouse") restart(); });
+/* en celular: deslizar más allá de la última placa vuelve a la primera (y al revés) */
+let tx = null;
+track.addEventListener("touchstart", e => { tx = e.touches[0].clientX; clearInterval(timer); }, { passive: true });
+track.addEventListener("touchend", e => {
+  if (tx === null) return;
+  const dx = e.changedTouches[0].clientX - tx; tx = null;
+  const last = slides.length - 1;
+  setTimeout(() => {
+    if (cur === last && dx < -40) go(0);
+    else if (cur === 0 && dx > 40) go(last);
+    restart();
+  }, 350);
+}, { passive: true });
 slider.addEventListener("focusin", () => clearInterval(timer));
 mark(); restart();
 
