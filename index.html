@@ -469,7 +469,7 @@ const ICON = {
 };
 
 /* claves de la consulta: "idProducto.idVariante" */
-let rub = "todo", q = "";
+let rub = "calefones", q = "";
 const sel = {};
 let cart = store.get("mayba-consulta2") || {};
 for (const k in cart) { const [a,b] = k.split("."); if (!P[a] || !P[a].v[b]) delete cart[k]; }
@@ -554,12 +554,13 @@ function card(p){
 function render(){
   tabs();
   const words = norm(q).split(/\s+/).filter(Boolean);
-  const hit = p => (rub === "todo" || p.c === rub) && words.every(w => hay(p).includes(w));
-  const html = RUBROS.filter(([k]) => rub === "todo" || k === rub).map(([k,t]) => {
+  const scope = words.length ? "todo" : rub; /* al buscar, se busca en todos los rubros */
+  const hit = p => (scope === "todo" || p.c === scope) && words.every(w => hay(p).includes(w));
+  const html = RUBROS.filter(([k]) => scope === "todo" || k === scope).map(([k,t]) => {
     const items = P.filter(p => p.c === k && hit(p)).sort((a,b) => a.o - b.o);
     return items.length ? `<section class="sec"><div class="sec-h"><h3>${t}</h3><span>${items.length} ${items.length === 1 ? "artículo" : "artículos"}</span></div><div class="grid">${items.map(card).join("")}</div></section>` : "";
   }).join("");
-  $("#list").innerHTML = html || `<div class="empty"><strong>Sin resultados</strong>No hay artículos para “${esc(q)}”${rub !== "todo" ? " en este rubro" : ""}. Probá con otra palabra o un código, o escribinos por WhatsApp.</div>`;
+  $("#list").innerHTML = html || `<div class="empty"><strong>Sin resultados</strong>No hay artículos para “${esc(q)}”. Probá con otra palabra o un código, o escribinos por WhatsApp.</div>`;
 }
 function rerenderCard(id){
   const el = document.querySelector(`.card[data-p="${id}"]`);
